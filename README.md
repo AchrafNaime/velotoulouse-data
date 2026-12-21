@@ -1,66 +1,47 @@
-# VélôToulouse Data – pipeline de données open data
+# VélôToulouse Data
 
-Projet personnel de data engineering : collecter, stocker et analyser l'utilisation des vélos en libre-service **VélôToulouse** (466 stations) pour repérer les stations souvent vides ou pleines et les heures de pointe.
+Projet perso pour apprendre la data engineering : je récupère les données des vélos en libre-service VélôToulouse pour voir quelles stations sont souvent vides ou pleines, et à quelles heures.
 
-> 🚧 Projet en cours – étape 1 (collecte) terminée.
+**Projet en cours** : pour l'instant, la collecte des données fonctionne.
 
-## Architecture
+## Les étapes du projet
+
+1. **Collecte** : un script Python récupère l'état des 466 stations toutes les 15 minutes (fait)
+2. **Stockage** : mettre les données dans une base PostgreSQL (à faire)
+3. **Analyse** : chercher les stations vides/pleines et les heures de pointe avec SQL et pandas (à faire)
+4. **Tableau de bord** : afficher les résultats avec Streamlit (à faire)
+
+## D'où viennent les données
+
+J'utilise le flux officiel de JCDecaux au format GBFS (un format standard pour les vélos en libre-service), trouvé sur transport.data.gouv.fr :
+https://api.cyclocity.fr/contracts/toulouse/gbfs/gbfs.json
+
+## Comment ça marche
+
+Le script `fetch.py` :
+- appelle l'API toutes les 15 minutes
+- garde pour chaque station le nombre de vélos (mécaniques et électriques) et de places libres
+- ajoute les lignes dans un fichier CSV avec l'heure
+
+Exemple de ligne :
 
 ```
-API GBFS JCDecaux (temps réel, JSON)
-        │
-        ▼
-1. Collecte      Python (requests), toutes les 15 min   ✅
-        │
-        ▼
-2. Stockage      PostgreSQL (tables stations + mesures) ⏳
-        │
-        ▼
-3. Analyse       SQL, pandas, Matplotlib                ⏳
-        │
-        ▼
-4. Restitution   Tableau de bord Streamlit              ⏳
+2026-12-21 11:35:35,1,19,9,10,0,True
 ```
 
-## Source des données
-
-Flux officiel au standard **GBFS** (General Bikeshare Feed Specification), publié par JCDecaux / Cyclocity et référencé sur transport.data.gouv.fr :
-
-- `station_information.json` : informations fixes (nom, position GPS, capacité)
-- `station_status.json` : état en temps réel (vélos mécaniques / électriques disponibles, places libres)
-
-URL du flux : https://api.cyclocity.fr/contracts/toulouse/gbfs/gbfs.json
-
-## Étape 1 – Collecte (`fetch.py`)
-
-Toutes les 15 minutes, le script :
-1. interroge l'API `station_status` ;
-2. extrait pour chaque station : vélos disponibles (mécaniques / électriques), places libres, état de service ;
-3. ajoute les 466 lignes horodatées à un fichier CSV (historique).
-
-La collecte est robuste aux erreurs réseau (`try/except`) et peut être planifiée avec le Planificateur de tâches Windows.
-
-Format des données collectées :
-
-| horodatage | station_id | velos_dispo | velos_meca | velos_elec | places_libres | en_service |
-|---|---|---|---|---|---|---|
-| 2026-12-21 11:35:35 | 1 | 19 | 9 | 10 | 0 | True |
+(heure, station, vélos dispo, mécaniques, électriques, places libres, en service)
 
 ## Lancer le projet
 
-```bash
+```
 pip install -r requirements.txt
 python fetch.py
 ```
 
-Les données sont écrites dans `data/mesures.csv` (non versionné).
+## Ce que j'ai appris
 
-## Prochaines étapes
+- appeler une API avec `requests` et lire du JSON
+- écrire un script qui tourne en continu sans planter (`try/except`)
+- utiliser Git et GitHub pour un projet perso
 
-- [ ] Stockage dans PostgreSQL
-- [ ] Analyse : stations vides/pleines, pics horaires, semaine vs week-end
-- [ ] Tableau de bord Streamlit avec carte des stations
-
-## Auteur
-
-Achraf NAIME – élève ingénieur ENSEEIHT, Sciences du Numérique (HPC & Big Data)
+Achraf NAIME, étudiant à l'ENSEEIHT (Sciences du Numérique)
