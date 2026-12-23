@@ -10,6 +10,9 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 import psycopg
+from dotenv import load_dotenv
+
+load_dotenv()  # lit DATABASE_URL dans le fichier .env (jamais envoyé sur GitHub)
 
 FICHIER = "data/mesures.csv"
 HEURE_PC = ZoneInfo("Africa/Casablanca")

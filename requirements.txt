@@ -1,2 +1,6 @@
 requests
 psycopg[binary]
+python-dotenv
+pandas
+matplotlib
+sqlalchemy
