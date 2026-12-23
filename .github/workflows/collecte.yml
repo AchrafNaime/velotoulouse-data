@@ -1,0 +1,33 @@
+name: Collecte VeloToulouse
+
+on:
+  schedule:
+    # Toutes les 15 minutes, décalé de 7 min : GitHub est surchargé aux heures rondes
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:          # bouton "Run workflow" pour tester à la main
+
+permissions:
+  contents: read
+
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Récupérer le code du dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer les bibliothèques
+        run: pip install requests "psycopg[binary]"
+
+      - name: Mettre à jour les stations, puis lancer la collecte
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          python load_stations.py
+          python collect.py
