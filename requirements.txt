@@ -4,3 +4,4 @@ python-dotenv
 pandas
 matplotlib
 sqlalchemy
+pulp<4
